@@ -69,8 +69,12 @@ window.Penguin3D=function(T){
       if(i<n)for(let j=0;j<k;j++){const b=i*(k+1)+j;ix.push(b,b+1,b+k+1,b+1,b+k+2,b+k+1)}}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();const o=new T.Mesh(g,m);o.material.side=T.DoubleSide;return o;
   }
-  const UP=[[0,0],[-.12,1.1],[-.3,2.2],[-.42,3.15]],FOLD=[[0,0],[.18,1.15],[.62,2.05],[1.45,2.3],[2.15,1.75],[2.4,.75]];
-  const ears=[-1,1].map(k=>{const g=new T.Group(),P=k<0?UP:FOLD;g.position.set(k*1.5,8.55,-.15);g.add(sweep(P,.92,.55,0,navy),sweep(k<0?P.map(([x,y])=>[x*.95,.35+y*.82]):[[.03,.35],[.2,1.15],[.62,1.98],[1.38,2.22],[1.98,1.85]],.5,.4,.36,pink));only.bunny.add(g);return g});
+  // 토끼 귀: 두 귀가 쫑긋 선 모양(0)과, 옆으로 누워 늘어진 모양(1)
+  const UP=[[0,0],[.12,1.1],[.3,2.2],[.42,3.15]],LOP=[[0,-.1],[1.3,.62],[2.55,.05],[3.28,-1.45],[3.42,-3.05],[3.1,-4.4]],flipX=(P,k)=>P.map(([x,y])=>[x*k,y]);
+  const ears=[-1,1].map(k=>{const g=new T.Group(),a=new T.Group(),b=new T.Group();g.position.set(k*1.5,8.55,-.15);
+    a.add(sweep(flipX(UP,k),.92,.55,0,navy),sweep(flipX(UP.map(([x,y])=>[x*.95,.35+y*.82]),k),.5,.4,.36,pink));
+    b.add(sweep(flipX(LOP,k),.98,.55,0,navy),sweep(flipX([[1.75,.42],[2.6,-.2],[3.22,-1.5],[3.36,-2.9],[3.1,-3.95]],k),.52,.4,.37,pink));
+    g.add(a,b);only.bunny.add(g);return g});
   // 송아지: 뿔, 앞머리, 옆으로 뻗은 귀, 주둥이, 꼬리, 짧은 다리
   const cowSkin=mat('#ffffff',{vertexColors:true}),spot=mat('#b07a55'),horn=mat('#f6e8c8'),snout=mat('#f7e7cc'),cocoa=mat('#4a332a',{roughness:.5}),earIn=mat('#f0ab9d');
   const aoC=y=>1-.24*Math.max(0,1-(y-4.68)/1.1),aoD=y=>1-.32*Math.max(0,(y-3.7)/1.4)-.12*Math.max(0,1-(y-.95)/.8);
@@ -319,12 +323,12 @@ window.Penguin3D=function(T){
   let lastSkin='';
   // p: yaw 방향, pitch 젖히기, roll 뒤뚱, hop 높이, step 걸음(-1~1), walk 0~1, crouch 0~1, flap 0~1, breath, shut 눈감기
   return function(cv,c,p,elev,dim){
-    const kind=SET[c.kind]?c.kind:'penguin',S=SET[kind],bun=kind==='bunny',cow=kind==='cow',ghost=kind==='ghost',apricot=kind==='apricot',serp=kind==='snake',chick=kind==='chick',look=[kind,c.skin,c.spot,c.spots].join();
+    const kind=SET[c.kind]?c.kind:'penguin',S=SET[kind],bun=kind==='bunny',cow=kind==='cow',ghost=kind==='ghost',apricot=kind==='apricot',serp=kind==='snake',chick=kind==='chick',look=[kind,c.skin,c.spot,c.spots,c.lop].join();
     if(lastSkin!==look){lastSkin=look;const k=col(c.skin);navy.color.copy(k);bodyBack.color.copy(k);
       for(const n in only)only[n].visible=n===kind;
       if(serp){if(!scale.map)scale.needsUpdate=true;scale.map=scaleMap(c.skin)}else if(ghost){mist.color.copy(k);mist2.color.copy(k)}else if(cow){spot.color.copy(col(c.spot));if(!cowSkin.map)cowSkin.needsUpdate=true;cowSkin.map=cowMap(c)}else{if(!bodyFront.map)bodyFront.needsUpdate=true;bodyFront.map=skinMap(c.skin,kind)}
       wings.forEach(g=>g.userData.forEach((m,i)=>m.visible=i===(chick?5:serp?9:apricot?4:ghost?3:cow?2:bun?1:0)));
-      feet.forEach(f=>{f.material=bun||chick?navy:apricot?milk:gold;f.visible=!cow&&!ghost&&!serp});legs.forEach(f=>f.visible=cow);root.scale.setScalar(S.size);
+      feet.forEach(f=>{f.material=bun||chick?navy:apricot?milk:gold;f.visible=!cow&&!ghost&&!serp});legs.forEach(f=>f.visible=cow);ears.forEach(g=>{g.children[0].visible=!c.lop;g.children[1].visible=!!c.lop});root.scale.setScalar(S.size);
       eyes.forEach((e,i)=>{const k=i?1:-1,a=S.eye;e.position.set(k*a[0],a[1],a[2]);e.scale.set(a[3],a[4],a[5]);e.rotation.set(a[7]||0,k*a[6],0)});
       lids.forEach((l,i)=>{const k=i?1:-1,a=S.lid;l.position.set(k*a[0],a[1],a[2]);l.scale.setScalar(a[3])});}
     hair.visible=curl.visible=tuft.visible=!['beret','wool','crown','ribbon'].includes(c.item);
@@ -343,7 +347,7 @@ const A=S.arm;g.position.set(k*mix(A[0],A[1],q),mix(A[2],A[3],q),mix(A[4],A[5],q
       if(chick)v.set(k*mix(mix(.55,1,up),-1,q),mix(mix(-.8,.55,up),-.5,q),mix(-.1+p.step*k*.15*p.walk,.55,q)).normalize();
       g.scale.set(1,chick?1+q*.85+up*.5:ghost?1+q*.65+up*.25:1,1);g.quaternion.setFromUnitVectors(down,v)});
     if(ghost){mouth.visible=q<.5;mouth.scale.set(1+p.flap*.35,1+p.flap*.7+b*.05,1);catEars.forEach((g,i)=>{const k=i?1:-1;g.rotation.set(q*.35,0,k*(-.05+p.flap*.12-b*.02-q*.75))})}
-    ears.forEach((g,i)=>{const k=i?1:-1;g.rotation.set(-p.step*.08*p.walk*k+q*.06,0,-k*(.06+p.flap*.32+p.hop*.05+b*.012-q*.1)*(k<0?1:.6))});
+    ears.forEach((g,i)=>{const k=i?1:-1;c.lop?g.rotation.set(q*.04,0,k*(p.flap*.2+p.hop*.16+b*.012-q*.04)):g.rotation.set(-p.step*.05*p.walk*k+q*.06-p.hop*.08,0,-k*(.05+p.flap*.3+p.hop*.05+b*.012-q*.1))});
     if(serp)slither(p);
     if(wearing?.follow)wearing.follow(q);else if(wearing&&Math.abs(wearing.last-q)>.002){wearing.last=q;wearing.sit?.(q);wearing.children.forEach(o=>o.sit?.(q))}
     if(apricot)moonEars.forEach((g,i)=>{const k=i?1:-1;g.rotation.set(q*.25,0,k*(p.flap*.22*Math.sin(p.flap*9)-q*.22-b*.012))});
