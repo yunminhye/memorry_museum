@@ -17,6 +17,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}html{overflow-x:clip}
+/* 두 번 눌러도 확대되지 않게. 두 손가락 확대는 그대로 됨 */
+:where(*){touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
 #app{height:100%}.at-home #app{height:auto}h1,h2,p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
@@ -670,6 +672,7 @@ function draw(){
 }
 /* 방 화면에서 아래에 볼 것이 더 있을 때만 스크롤 표시 */
 function hint(){const h=cur(),on=loaded&&h.h&&!h.room&&!h.m&&h.h!=='all'&&document.documentElement.scrollHeight-innerHeight-scrollY>90;$('more').classList.toggle('off',!on)}
+addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()},{passive:false});
 addEventListener('scroll',hint,{passive:true});addEventListener('resize',hint);
 const go=h=>{if(location.hash.slice(1)!==h)location.hash=h;else draw()};
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
