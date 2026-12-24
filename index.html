@@ -12,12 +12,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f3f2,#17181a);--ink:light-dark(#1b1c1e,#f1f0ee);--sub:light-dark(#62646a,#a9abb0);--line:light-dark(#d5d5d3,#3a3c40);--card:light-dark(#fff,#24262a);
+:root{color-scheme:light dark;--bg:light-dark(#e0ddd8,#202020);--ink:light-dark(#1b1c1e,#f1f0ee);--sub:light-dark(#56575c,#b0b1b5);--line:light-dark(#c3bfb8,#45474b);--card:light-dark(#fff,#24262a);
 --w1:light-dark(#fff,#3b3e44);--w2:light-dark(#e6e6e5,#2d3035);--w3:light-dark(#d3d3d2,#4b4f56);--fl:light-dark(#f9f9f8,#33363b);--fl2:light-dark(#dededc,#24272b);--sh:light-dark(#0000001f,#00000066)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}html{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+/* 배경 그림: 방과 건물 뒤, 화면 아래 빈 곳에 있고 밝은 화면과 어두운 화면에서 다른 그림을 씀 */
+body.doodle::before{content:"";position:fixed;z-index:-1;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));width:min(62vw,250px);aspect-ratio:760/453;translate:-50%;background:url(bg-light.webp) center/contain no-repeat;pointer-events:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body.doodle::before{background-image:url(bg-dark.webp)}}:root[data-theme=dark] body.doodle::before{background-image:url(bg-dark.webp)}
 #app{height:100%}.at-home #app{height:auto}h1,h2,p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
 .btn{min-height:44px;flex:none;white-space:nowrap;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:500}
@@ -103,7 +106,7 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:500;padding:0}
 .list h3{margin:22px 0 10px;font-size:20px;font-weight:600}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,45%),1fr));gap:20px 14px}
 .cards button{text-align:start}.cards img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--w2);border:5px solid #2b2826;outline:6px solid #fff;outline-offset:-11px;padding:6px}
 .cards strong{display:block;margin-top:10px;font-weight:600;line-height:1.35}.cards small{display:block;font-size:14px;color:var(--sub)}
-.more{display:block;margin:8px auto 64px;padding:0 26px;min-height:50px;border-radius:25px}
+.more{display:block;margin:8px auto calc(min(62vw,250px)*.6 + 44px + env(safe-area-inset-bottom));padding:0 26px;min-height:50px;border-radius:25px}
 .cover{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 0;text-align:center;overflow:clip;animation:in .35s ease-out}
 .cover h1{font-size:clamp(40px,9vw,52px);line-height:1.05;font-weight:600}.cover p{color:var(--sub)}
 .cover svg{display:block;width:min(100%,760px,84vh);transition:transform .42s cubic-bezier(.5,0,.2,1),opacity .42s;transform-origin:42% 72%}
@@ -650,7 +653,7 @@ const cur=()=>{const h=location.hash.slice(1);return{h,room:ROOMS.find(r=>r.key=
 function draw(){
   const{h,room,m}=cur(),same=h===last,x=same&&$('scr')?$('scr').scrollLeft:0,y=scrollY;
   // 저장된 방을 불러오기 전에는 건물만 보여 줌
-  const cv=!h||!loaded,al=!cv&&h==='all',hm=!cv&&!al&&!m&&!room;document.body.classList.toggle('at-home',hm||al);
+  const cv=!h||!loaded,al=!cv&&h==='all',hm=!cv&&!al&&!m&&!room;document.body.classList.toggle('at-home',hm||al);document.body.classList.toggle('doodle',cv||hm);
   if(!same){if(last==='all')allY=y;if(m)back=last==='all'?'all':''}if(!room)dark=null;
   if(cv)cover();else if(al)gather();else if(m)piece(m);else if(room)wall(room);
   else if(h!=='rooms'&&/^(m-|r)/.test(h)&&!loaded)app.innerHTML='<div class="bar"><h1>불러오는 중이에요</h1></div>';
