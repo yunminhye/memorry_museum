@@ -5,7 +5,7 @@ const url=new URL(location.href),key=url.searchParams.get('k')||keep.get();
 // 홈 화면에 추가해도 바로 열리도록 주소에 열쇠를 남겨 둠
 if(key&&!url.searchParams.get('k')){url.searchParams.set('k',key);history.replaceState(history.state,'',url)}
 // 사진과 방명록은 저장소(Netlify)에 있고, 화면은 어디에 있어도 됨
-const HOME=location.hostname.endsWith('.netlify.app')?'':'https://helpful-rugelach-100072.netlify.app';
+const HOME=location.hostname.endsWith('.netlify.app')?'':'https://startling-pavlova-bd1a5f.netlify.app';
 const subs=[];let state=null,busy=null;
 const call=async(path,opt={})=>{
   const r=await fetch(HOME+'/api/'+path,{...opt,headers:{...(key?{'x-museum-key':key}:{}),...opt.headers}});
