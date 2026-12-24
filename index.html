@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="추억 미술관">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" sizes="192x192" href="icon-192.png">
-<script src="store.js?v=2"></script>
+<script src="store.js?v=3"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
@@ -608,7 +608,8 @@ ${n>1?`<div class="step"><button class="btn" data-step="-1" aria-label="이전 �
 const cur=()=>{const h=location.hash.slice(1);return{h,room:ROOMS.find(r=>r.key===h),m:h.startsWith('m-')?items.find(x=>x.id===h.slice(2)):null}};
 function draw(){
   const{h,room,m}=cur(),same=h===last,x=same&&$('scr')?$('scr').scrollLeft:0,y=scrollY;
-  const cv=!h,al=h==='all',hm=!cv&&!al&&!m&&!room;document.body.classList.toggle('at-home',hm||al);
+  // 저장된 방을 불러오기 전에는 건물만 보여 줌
+  const cv=!h||!loaded,al=!cv&&h==='all',hm=!cv&&!al&&!m&&!room;document.body.classList.toggle('at-home',hm||al);
   if(!same){if(last==='all')allY=y;if(m)back=last==='all'?'all':''}if(!room)dark=null;
   if(cv)cover();else if(al)gather();else if(m)piece(m);else if(room)wall(room);
   else if(h!=='rooms'&&/^(m-|r)/.test(h)&&!loaded)app.innerHTML='<div class="bar"><h1>불러오는 중이에요</h1></div>';
