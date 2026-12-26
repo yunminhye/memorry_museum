@@ -8,6 +8,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="추억 미술관">
 <link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" sizes="192x192" href="icon-192.png?v=2">
+<meta name="museum-version" content="1798316329">
+<script>
+/* 휴대폰에 옛 화면이 남아 있으면 새 화면으로 알아서 바꿈. 열 때와, 한참 뒤에 다시 돌아왔을 때 확인 */
+(()=>{
+const mine=document.querySelector('meta[name=museum-version]').content,here=()=>location.pathname+location.search;let left=0;
+const busy=()=>document.querySelector('dialog[open]')||[...document.querySelectorAll('textarea')].some(t=>t.value.trim());
+const check=async()=>{try{
+  const t=await(await fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'})).text(),v=/name="museum-version" content="(\w+)"/.exec(t)?.[1];
+  if(!v||v===mine||sessionStorage.getItem('museum-tried')===v||busy())return;
+  sessionStorage.setItem('museum-tried',v);await(await fetch(here(),{cache:'reload'})).text();if(!busy())location.reload();
+}catch{}};
+check();document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>6e4)check()});
+})();
+</script>
 <script src="store.js?v=5"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
