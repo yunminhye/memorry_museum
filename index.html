@@ -115,7 +115,7 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:500;padding:0}
 .list h3{margin:22px 0 10px;font-size:20px;font-weight:600}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,45%),1fr));gap:20px 14px}
 .cards button{text-align:start}.cards img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--w2);border:5px solid #2b2826;outline:6px solid #fff;outline-offset:-11px;padding:6px}
 .cards strong{display:block;margin-top:10px;font-weight:600;line-height:1.35}.cards small{display:block;font-size:14px;color:var(--sub)}
-.more{display:block;margin:8px auto 64px;padding:0 26px;min-height:50px;border-radius:25px}
+.ends{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:8px 16px 64px}.more{padding:0 26px;min-height:50px;border-radius:25px}
 .cover{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 0;text-align:center;overflow:clip;animation:in .35s ease-out}
 .cover h1{font-size:clamp(40px,9vw,52px);line-height:1.05;font-weight:600}.cover p{color:var(--sub)}
 .cover svg{display:block;width:min(100%,760px,84vh);transition:transform .42s cubic-bezier(.5,0,.2,1),opacity .42s;transform-origin:42% 72%}
@@ -163,6 +163,10 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:500;padding:0}
 .book li p{margin:0}.book .none{color:var(--sub);font-size:15px}
 .label h2{font-size:clamp(24px,5vw,32px);line-height:1.25;font-weight:600}.label time{color:var(--sub)}.label p{margin-top:10px;white-space:pre-wrap}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:22px;width:min(100% - 24px,520px);max-height:calc(100% - 24px)}
+#ol{list-style:none;margin:10px -8px 0;padding:0}#ol li{position:relative;display:flex;align-items:center;height:64px;padding-left:8px;border-radius:14px;background:var(--card)}#ol.go li{transition:transform .18s ease-out}#ol li.up{z-index:2;transition:none;box-shadow:0 6px 22px #0004}
+#ol div{flex:1;min-width:0}#ol strong{display:block;font-size:18px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ol small{color:var(--sub);font-size:14px}
+#ol button{flex:none;width:60px;height:64px;display:grid;place-items:center;touch-action:none;cursor:grab;color:var(--sub);border-radius:14px}#ol button svg{width:24px;pointer-events:none}#ol{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ord .acts{position:sticky;bottom:-22px;background:var(--card);padding:12px 0 22px;margin-bottom:-22px;z-index:3}
 dialog::backdrop{background:#0008}dialog h2{font-size:22px;font-weight:600;margin-bottom:14px}
 label{display:block;font-weight:500;margin-top:14px}
 #da,dialog input,dialog select,dialog textarea,.book input,.book textarea{display:block;width:100%;margin-top:6px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
@@ -189,6 +193,8 @@ label{display:block;font-weight:500;margin-top:14px}
 <p id="msg" role="alert"></p>
 <div class="acts"><button type="button" class="btn" id="cancel">취소</button><button class="btn main" id="save">벽에 걸기</button></div>
 </form></dialog>
+<dialog id="ord" aria-labelledby="oh"><h2 id="oh">방 순서 정리</h2><p class="hint">오른쪽 줄무늬를 잡고 위아래로 끌어보세요.</p><ul id="ol"></ul>
+<p class="err" id="om" role="alert"></p><div class="acts"><button type="button" class="btn" id="oc">취소</button><button type="button" class="btn main" id="os">저장</button></div></dialog>
 <dialog id="red" aria-labelledby="rt"><form id="rf" novalidate><h2 id="rt">방 수정</h2>
 <label for="rn">지명</label><input id="rn" maxlength="20" autocomplete="off">
 <p class="err" id="rm" role="alert"></p>
@@ -619,8 +625,8 @@ function cover(){
 }
 /* 화면 1: 방 목록 */
 function home(){
-  app.innerHTML=`<div class="home"><div class="bar"><button class="btn" data-go="" aria-label="미술관 입구로">입구</button><button class="btn" data-go="all">모아보기</button><div class="jumps">${ROOMS.map(r=>`<button class="jump" data-jump="${esc(r.key)}">${esc(r.name)}</button>`).join('')}${can()?'<button class="jump" data-new>+ 방 추가</button>':''}</div></div>
-${ROOMS.map((r,i)=>{const n=of(r.key).length;return `<section class="city" id="c-${esc(r.key)}"><header><h2>${esc(r.name)}</h2><p>${!loaded?'':n?`작품 ${n}점`:'아직 빈 방'}</p>${can()?`<button class="jump" data-deco="${esc(r.key)}">캐릭터 꾸미기</button><button class="jump" data-furn="${esc(r.key)}">방 꾸미기</button><button class="jump" data-redit="${esc(r.key)}" aria-label="${esc(r.name)} 방 수정">방 수정</button>`:''}</header><button class="room ${n?'lit':'dim'}" data-room="${esc(r.key)}" aria-label="${esc(r.name)} 방 들어가기">${roomSvg(r)}</button>${!i&&ROOMS.length>1&&!rolled?MORE:''}</section>`}).join('')}${can()?'<button class="btn more" data-new>+ 방 추가</button>':''}</div>`;
+  app.innerHTML=`<div class="home"><div class="bar"><button class="btn" data-go="" aria-label="미술관 입구로">입구</button><button class="btn" data-go="all">모아보기</button><div class="jumps">${ROOMS.map(r=>`<button class="jump" data-jump="${esc(r.key)}">${esc(r.name)}</button>`).join('')}${can()?'<button class="jump" data-new>+ 방 추가</button>'+(ROOMS.length>1?'<button class="jump" data-order>순서 정리</button>':''):''}</div></div>
+${ROOMS.map((r,i)=>{const n=of(r.key).length;return `<section class="city" id="c-${esc(r.key)}"><header><h2>${esc(r.name)}</h2><p>${!loaded?'':n?`작품 ${n}점`:'아직 빈 방'}</p>${can()?`<button class="jump" data-deco="${esc(r.key)}">캐릭터 꾸미기</button><button class="jump" data-furn="${esc(r.key)}">방 꾸미기</button><button class="jump" data-redit="${esc(r.key)}" aria-label="${esc(r.name)} 방 수정">방 수정</button>`:''}</header><button class="room ${n?'lit':'dim'}" data-room="${esc(r.key)}" aria-label="${esc(r.name)} 방 들어가기">${roomSvg(r)}</button>${!i&&ROOMS.length>1&&!rolled?MORE:''}</section>`}).join('')}${can()?'<div class="ends"><button class="btn more" data-new>+ 방 추가</button>'+(ROOMS.length>1?'<button class="btn more" data-order>방 순서 정리</button>':'')+'</div>':''}</div>`;
 }
 /* 모아보기: 달력과 날짜순 작품 */
 // 첫 방과 다음 방 사이에 놓는 스크롤 표시. 앱을 열고 처음에만 보이고, 한 번 스크롤하면 사라짐
@@ -723,6 +729,7 @@ app.addEventListener('click',e=>{
   if('poke'in d){const a=acts.find(a=>a.el===b.parentElement);if(a)react(a)}
   else if('jump'in d)$('c-'+d.jump).scrollIntoView({behavior:calm()?'auto':'smooth'});
   else if('new'in d){openNew()}
+  else if('order'in d)openOrd();
   else if('enter'in d){b.classList.add('go');setTimeout(()=>go('rooms'),calm()?0:360)}
   else if('deco'in d)openDeco(d.deco,null,+d.who||0);
   else if('furn'in d)openFurn(d.furn);
@@ -908,7 +915,29 @@ function openRoom(key,d){
   const r=ROOMS.find(x=>x.key===key);if(!r)return;editing=key;$('rn').value=d?d.name:r.name;
   $('rm').textContent='';$('red').showModal();
 }
-const saved=k=>({name:k.name,createdAt:k.createdAt||0,...(k.char?{char:{...k.char}}:{}),...(k.pals?{pals:chars(k).slice(1)}:{}),...(k.props?{props:props(k)}:{})});
+/* 방 순서 정리: 손잡이를 끌어서 옮기고, 저장하면 두 사람 모두 같은 순서로 봄 */
+let ord=null,grab=null;
+function showOrd(){ord=ord.filter(k=>ROOMS.some(r=>r.key===k));$('ol').className='';$('ol').innerHTML=ord.map((k,i)=>{const r=ROOMS.find(x=>x.key===k),n=of(k).length;return`<li><div><strong>${esc(r.name)}</strong><small>${n?`작품 ${n}점`:'아직 빈 방'}</small></div><button type="button" data-h="${i}" aria-label="${esc(r.name)}, ${i+1}번째. 위아래 화살표로 옮기기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></li>`}).join('')}
+function openOrd(){ord=ROOMS.map(r=>r.key);$('om').textContent='';showOrd();$('ord').showModal();$('ord').scrollTop=0}
+const moveOrd=(a,b)=>{if(ord)ord.splice(b,0,...ord.splice(a,1))};
+function dragOrd(){
+  const g=grab,D=$('ord'),dy=g.y-g.y0+D.scrollTop-g.s,li=$('ol').children,H=64;g.to=cl(g.i+Math.round(dy/H),0,li.length-1);
+  [...li].forEach((e,j)=>e.style.transform=j===g.i?`translateY(${cl(dy,-g.i*H-10,(li.length-1-g.i)*H+10)}px)`:j>g.i&&j<=g.to?`translateY(${-H}px)`:j<g.i&&j>=g.to?`translateY(${H}px)`:'');
+}
+$('ol').onpointerdown=e=>{const b=e.target.closest('[data-h]');if(!b||grab||e.button)return;e.preventDefault();b.setPointerCapture(e.pointerId);
+  const i=+b.dataset.h;grab={id:e.pointerId,i,to:i,y:e.clientY,y0:e.clientY,s:$('ord').scrollTop};$('ol').className='go';$('ol').children[i].classList.add('up');
+  // 방이 많을 때 끝으로 끌면 목록도 따라 움직임
+  const roll=()=>{if(!grab)return;const D=$('ord'),q=D.getBoundingClientRect(),v=grab.y<q.top+70?-6:grab.y>q.bottom-120?6:0;if(v){D.scrollTop+=v;dragOrd()}requestAnimationFrame(roll)};roll()};
+$('ol').onpointermove=e=>{if(grab?.id===e.pointerId){grab.y=e.clientY;dragOrd()}};
+$('ol').onpointerup=e=>{const g=grab;if(g?.id!==e.pointerId)return;grab=null;moveOrd(g.i,g.to);showOrd()};
+$('ol').onpointercancel=()=>{if(grab){grab=null;showOrd()}};
+$('ol').onkeydown=e=>{const i=+e.target.dataset?.h,v=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!v||!(i+v>=0&&i+v<ord.length))return;e.preventDefault();moveOrd(i,i+v);showOrd();$('ol').querySelector(`[data-h="${i+v}"]`).focus()};
+$('oc').onclick=()=>$('ord').close();$('ord').onclose=()=>{ord=grab=null};
+$('os').onclick=async()=>{const list=ord;$('os').disabled=$('oc').disabled=true;$('om').textContent='';
+  try{for(let i=0;i<list.length;i++){const r=ROOMS.find(x=>x.key===list[i]);if(r&&r.order!==i)await db.doc('rooms/'+r.key).set({...saved(r),order:i})}$('ord').close();scrollTo(0,0);note('방 순서를 바꿨어요.')}
+  catch(err){console.error(err);$('om').textContent='저장하지 못했어요. 다시 눌러주세요.'}
+  $('os').disabled=$('oc').disabled=false};
+const saved=k=>({name:k.name,createdAt:k.createdAt||0,...(Number.isFinite(k.order)?{order:k.order}:{}),...(k.char?{char:{...k.char}}:{}),...(k.pals?{pals:chars(k).slice(1)}:{}),...(k.props?{props:props(k)}:{})});
 const roomJob=async f=>{for(const i of['rb','rd'])$(i).disabled=true;try{await f();$('red').close()}catch(err){console.error(err);$('rm').textContent='저장하지 못했어요. 다시 눌러주세요.'}for(const i of['rb','rd'])$(i).disabled=false};
 $('rf').onsubmit=e=>{
   e.preventDefault();const r=ROOMS.find(x=>x.key===editing),name=$('rn').value.trim(),bad=badName(name,editing);$('rm').textContent=bad;if(bad||!r)return;
@@ -940,6 +969,8 @@ function start(d){
     db.collection('rooms').onSnapshot(s=>{
       const m=new Map(s.docs.map(x=>[x.id,{...x.data(),key:x.id}]));
       ROOMS=[...BASE.map(b=>({...b,...m.get(b.key)})),...[...m.values()].filter(x=>!BASE.some(b=>b.key===x.key)).sort((a,b)=>a.createdAt-b.createdAt)].filter(x=>!x.hidden);
+      // 순서를 정리한 방은 그 순서대로, 그 뒤에 만든 방은 맨 끝에
+      const at=x=>Number.isFinite(x.order)?x.order:1e6;ROOMS.sort((a,b)=>at(a)-at(b));
       gotRooms=true;got();
     },fail);
     db.collection('comments').onSnapshot(s=>{
