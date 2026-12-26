@@ -19,6 +19,8 @@
 html,body{height:100%}html{overflow-x:clip}
 /* 두 번 눌러도 확대되지 않게. 두 손가락 확대는 그대로 됨 */
 :where(*){touch-action:manipulation}
+/* 누를 때 뜨는 회색 네모 없애기 */
+html{-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
 #app{height:100%}.at-home #app{height:auto}h1,h2,p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid #2f63d8;outline-offset:3px}
