@@ -25,6 +25,9 @@ const sync=()=>busy||=call('state'+(state?'?rev='+state.rev:'')).then(take).fina
 const doc=path=>{const[c,id]=path.split('/'),send=(op,data)=>call('doc',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op,c,id,data})}).then(take);return{set:d=>send('set',d),delete:()=>send('delete')}};
 const photo=id=>HOME+'/api/photo/'+id+(state?.pass?'?t='+state.pass:'');
 window.museumPhoto=photo;
+// 두 사람 이름. 공개된 코드에 그대로 보이지 않도록 열쇠가 있어야 읽히게 해 둠
+window.museumNames=[];
+if(key)crypto.subtle.digest('SHA-256',new TextEncoder().encode('names:'+key)).then(b=>{const h=new Uint8Array(b),n=new TextDecoder().decode(Uint8Array.from('9f56602b493bfb618e72155eed'.match(/../g),(x,i)=>parseInt(x,16)^h[i])).split(',');if(n.length===2)window.museumNames=n}).catch(console.error);
 const db={doc,collection:c=>({onSnapshot(f){const s={c,f};subs.push(s);if(state)f(snap(c));return()=>subs.splice(subs.indexOf(s),1)}})};
 const assets={upload:async b=>{const{id}=await call('photo',{method:'POST',headers:{'content-type':b.type},body:b});return{id,url:photo(id)}},delete:id=>call('photo/'+id,{method:'DELETE'})};
 const begin=(async()=>{

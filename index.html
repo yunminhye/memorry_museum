@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="추억 미술관">
 <link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" sizes="192x192" href="icon-192.png?v=2">
-<script src="store.js?v=4"></script>
+<script src="store.js?v=5"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
@@ -150,7 +150,7 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:500;padding:0}
 .step .btn{width:44px;padding:0;font-size:20px}
 .label{width:min(100%,680px);margin:0 auto;padding:12px 20px 28px;max-height:50%;overflow-y:auto}
 .book{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}.book h3{margin:0;font-size:18px;font-weight:600}
-.book .send{display:flex;gap:10px;margin-top:8px}.book .send input{flex:1;margin:0}
+.book .send{display:flex;gap:10px;margin-top:8px}.book .send>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--sub);font-size:15px}.book .send b{color:var(--ink);font-size:16px;font-weight:600}.book .send .swap{min-height:44px;padding:0 6px;font-size:14px;color:var(--sub);text-decoration:underline;text-underline-offset:3px}.book .send>.btn{flex:none;align-self:flex-start}
 .book ul{list-style:none;margin:14px 0 0;padding:0}.book li{padding:12px 0;border-top:1px solid var(--line)}.book li:first-child{border-top:0}
 .book .who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub)}.book .who b{font-size:16px;font-weight:600;color:var(--ink)}.book .who button{margin-left:auto;flex:none;min-height:44px;padding:0 4px;color:var(--sub)}.book .who button.sure{color:light-dark(#b3261e,#ff9c92);font-weight:600}
 .book li p{margin:0}.book .none{color:var(--sub);font-size:15px}
@@ -642,6 +642,10 @@ ${chars(r).map((ch,i)=>`<div class="obj" data-actor="wall" data-key="${esc(r.key
 /* 방명록: 작품마다 남긴 글. says에는 아직 남기지 않은 글과 이름을 담아 둡니다 */
 let says={name:''};
 const when=t=>{const d=new Date(t);return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
+/* 이 휴대폰이 누구 것인지 한 번만 고르면 기억해 두고, 방명록에 그 이름으로 남김 */
+const mine={get(){try{return says.me??localStorage.getItem('museum-me')}catch{return says.me??null}},set(v){says.me=v;try{localStorage.setItem('museum-me',v)}catch{}}},myName=()=>window.museumNames?.[mine.get()??-1]||'';
+let asking=false;
+function whose(){const n=myName();return n&&!asking?`<span><b>${esc(n)}</b> 이름으로 남겨요</span><button type="button" class="swap" data-swap>바꾸기</button>`:`<span style="flex-basis:100%">이 휴대폰은 누구 거예요?</span>${(window.museumNames||[]).map((x,i)=>`<button type="button" class="btn" data-me="${i}">${esc(x)}</button>`).join('')}`}
 function showBook(){
   const m=cur().m;if(!m||!$('gl'))return;const a=book.filter(x=>x.piece===m.id);
   $('gh').textContent='방명록'+(a.length?' '+a.length:'');
@@ -654,7 +658,7 @@ function piece(m){
 <div class="shots" id="scr" tabindex="0" aria-label="사진 ${n}장">${m.photos.map((p,i)=>`<div><img src="${src(p)}" width="${+p.w||1}" height="${+p.h||1}" alt="${esc(m.title)} 사진 ${i+1}"></div>`).join('')}</div>
 ${n>1?`<div class="step"><button class="btn" data-step="-1" aria-label="이전 사진">‹</button><span id="cnt">1 / ${n}</span><button class="btn" data-step="1" aria-label="다음 사진">›</button></div>`:''}
 <div class="label"><h2>${esc(m.title)}</h2><time>${day(m.date)}</time>${m.desc?`<p>${esc(m.desc)}</p>`:''}
-<section class="book" aria-labelledby="gh"><h3 id="gh">방명록</h3>${can()?`<form id="gf" novalidate><textarea id="gt" rows="2" maxlength="500" aria-label="남길 말" placeholder="이 추억에 한마디 남겨주세요">${esc(says[m.id])}</textarea><div class="send"><input id="gn" maxlength="20" autocomplete="off" aria-label="이름" placeholder="이름" value="${esc(says.name)}"><button class="btn main" id="gb">남기기</button></div><p class="err" id="gm" role="alert"></p></form>`:''}<ul id="gl"></ul></section></div></div>`;
+<section class="book" aria-labelledby="gh"><h3 id="gh">방명록</h3>${can()?`<form id="gf" novalidate><textarea id="gt" rows="2" maxlength="500" aria-label="남길 말" placeholder="이 추억에 한마디 남겨주세요">${esc(says[m.id])}</textarea><div class="send"><div id="gn">${whose()}</div><button class="btn main" id="gb">남기기</button></div><p class="err" id="gm" role="alert"></p></form>`:''}<ul id="gl"></ul></section></div></div>`;
   showBook();
   const s=$('scr');s.onscroll=()=>{if($('cnt'))$('cnt').textContent=Math.round(s.scrollLeft/s.clientWidth)+1+' / '+n};
 }
@@ -698,17 +702,19 @@ app.addEventListener('click',e=>{
   else if('add'in d)openForm({room:cur().room.key});
   else if('edit'in d)openForm({...cur().m,edit:cur().m.id});
   else if('del'in d)$('ask').showModal();
+  else if('swap'in d){asking=true;$('gn').innerHTML=whose()}
+  else if('me'in d){asking=false;mine.set(d.me);$('gn').innerHTML=whose();$('gm').textContent=''}
   else if('unsay'in d){
     if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='한 번 더 누르면 지워져요';return}
     b.disabled=true;db.doc('comments/'+d.unsay).delete().catch(err=>{console.error(err);b.disabled=false;note('지우지 못했어요. 다시 시도해 주세요.')});
   }
 });
-app.addEventListener('input',e=>{const m=cur().m;if(e.target.id==='gn')says.name=e.target.value;else if(e.target.id==='gt'&&m)says[m.id]=e.target.value});
+app.addEventListener('input',e=>{const m=cur().m;if(e.target.id==='gt'&&m)says[m.id]=e.target.value});
 app.addEventListener('submit',async e=>{
   if(e.target.id!=='gf')return;e.preventDefault();
-  const m=cur().m,text=$('gt').value.trim(),name=$('gn').value.trim();if(!m||$('gb').disabled)return;
+  const m=cur().m,text=$('gt').value.trim(),name=asking?'':myName();if(!m||$('gb').disabled)return;
   if(!text){$('gm').textContent='남길 말을 적어주세요.';return $('gt').focus()}
-  if(!name){$('gm').textContent='이름을 적어주세요.';return $('gn').focus()}
+  if(!name){$('gm').textContent='누구 휴대폰인지 먼저 골라주세요.';return $('gn').querySelector('button')?.focus()}
   $('gm').textContent='';$('gb').disabled=true;let bad='';
   try{
     await db.doc('comments/g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)).set({piece:m.id,name,text,createdAt:Date.now()});
