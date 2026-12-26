@@ -765,6 +765,8 @@ $('f').onsubmit=async e=>{
     await db.doc('memories/'+id).set({room:d.room,title,date:$('da').value,desc:$('de').value.trim(),photos:d.pics.map(({id,w,h})=>({id,w,h})),createdAt:old?old.createdAt:Date.now()});
     if(old)for(const p of old.photos)if(!d.pics.some(q=>q.id===p.id))assets.delete(p.id).catch(()=>{});
     $('form').close();note(d.edit?'저장했어요.':'벽에 걸었어요.');
+    // 날짜순으로 사이에 끼어들 수 있으니, 걸린 자리로 벽을 넘겨서 보여 줌
+    $('scr')?.querySelector(`[data-go="m-${id}"]`)?.scrollIntoView({behavior:calm()?'auto':'smooth',block:'nearest',inline:'start'});
   }catch(err){console.error(err);$('msg').textContent='저장하지 못했어요. 적은 내용은 그대로 있으니 다시 눌러주세요.'}
   lock(false);
 };
@@ -893,7 +895,7 @@ function start(d){
       acts.forEach(a=>{if(a.talk&&!heard.has(a.talk.id))hush(a)});showBook();if(calm()&&!cur().m)cast();
     },err=>{console.error(err);note('방명록을 불러오지 못했어요.')});
     db.collection('memories').onSnapshot(s=>{
-      items=s.docs.map(x=>({...x.data(),id:x.id})).filter(m=>m.photos?.length).sort((a,b)=>a.createdAt-b.createdAt);
+      items=s.docs.map(x=>({...x.data(),id:x.id})).filter(m=>m.photos?.length).sort((a,b)=>{const p=day(a.date)?a.date:'9',q=day(b.date)?b.date:'9';return p<q?-1:p>q?1:a.createdAt-b.createdAt}); // 옛날 추억부터 날짜순, 날짜가 없으면 맨 뒤
       gotItems=true;got();
     },fail);
   })().catch(fail);
