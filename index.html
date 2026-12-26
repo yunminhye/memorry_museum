@@ -100,6 +100,9 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:500;padding:0}
 #fp{grid-template-columns:repeat(5,minmax(0,1fr))}#fp button{border-radius:14px;background:var(--bg);padding:6px 2px 8px;font-size:13px}#fp button:disabled{opacity:.4}
 #furn .acts{position:sticky;bottom:-22px;background:var(--card);padding:12px 0 22px;margin-bottom:-22px;z-index:2}
 .cal{width:min(100% - 32px,460px);margin:12px auto 0}.cal header{display:flex;align-items:center;justify-content:center;gap:14px}.cal h2{min-width:8.5em;text-align:center;font-size:24px;font-weight:600}.cal .btn{width:44px;padding:0;font-size:20px}
+/* 달은 옆으로 밀어서 넘김. 화살표는 키보드와 화면 읽기용으로만 남겨 둠 */
+.cal{touch-action:pan-y;-webkit-user-select:none;user-select:none;position:relative;overflow-x:clip}.cal header{min-height:44px}.cal header .btn:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);border:0}
+.cal.mv .grid,.cal.mv h2{transition:transform .16s ease-out,opacity .16s ease-out}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 0;margin-top:12px;text-align:center;font-variant-numeric:tabular-nums}.grid i{font-style:normal;font-size:13px;color:var(--sub)}
 .grid span,.grid button{position:relative;justify-self:center;display:grid;place-items:center;width:44px;height:44px;max-width:100%;border-radius:50%}.grid span{color:var(--sub)}
 .grid .now{box-shadow:inset 0 0 0 1.500px var(--line)}.grid button{background:#c8402f;color:#fff;font-weight:600}.grid button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
@@ -624,10 +627,25 @@ function gather(){
 <section class="list"><div><p>${!loaded?'불러오는 중이에요':cal.day?`${day(cal.day)} 작품 ${list.length}점`:`작품 ${items.length}점`}</p>${cal.day?'<button class="btn" data-clear>전체 보기</button>':list.length>1?`<button class="btn" data-sort>${cal.old?'오래된 순':'최신 순'}</button>`:''}</div>
 ${groups.map(x=>`<h3>${x.t}</h3><div class="cards">${x.a.map(m=>`<button data-go="m-${esc(m.id)}"><img src="${src(m.photos[0])}" alt="" loading="lazy"><strong>${esc(m.title)}</strong><small>${[day(m.date),esc(ROOMS.find(r=>r.key===m.room)?.name)].filter(Boolean).join(' · ')}</small></button>`).join('')}</div>`).join('')||(loaded?'<p>아직 걸린 작품이 없어요. 방에 추억을 걸면 여기에 모여요.</p>':'')}</section></div>`;
 }
-function turnCal(d){
+/* 달력 스와이프: 손가락을 따라 움직이다가, 충분히 밀면 다음 달이나 이전 달로 */
+let swipe=null,swiped=0;
+const slide=(x,o)=>app.querySelectorAll('.cal .grid,.cal h2').forEach(e=>{e.style.transform=x?`translateX(${e.matches('h2')?x*.35:x}px)`:'';e.style.opacity=o});
+app.addEventListener('pointerdown',e=>{const c=e.target.closest('.cal');if(c&&e.isPrimary&&!e.button&&!c.classList.contains('mv'))swipe={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,dx:0,on:false}});
+addEventListener('pointermove',e=>{const w=swipe;if(!w||e.pointerId!==w.id)return;w.dx=e.clientX-w.x;
+  if(!w.on){if(Math.abs(w.dx)<9||Math.abs(w.dx)<Math.abs(e.clientY-w.y))return;w.on=true}
+  slide(w.dx,1-Math.min(.6,Math.abs(w.dx)/420))});
+addEventListener('pointercancel',e=>{if(swipe?.id===e.pointerId){swipe=null;slide(0,'')}});
+addEventListener('pointerup',e=>{const w=swipe;if(!w||e.pointerId!==w.id)return;swipe=null;if(!w.on)return;swiped=e.timeStamp;
+  const c=app.querySelector('.cal'),far=Math.abs(w.dx)>70||Math.abs(w.dx)>24&&Math.abs(w.dx)/(e.timeStamp-w.t)>.35,k=w.dx<0?1:-1;if(!c)return;
+  if(calm()){slide(0,'');if(far)turnCal({mon:k},true);return}
+  c.classList.add('mv');if(!far){slide(0,'');setTimeout(()=>c.classList.remove('mv'),170);return}
+  slide(-k*220,0);setTimeout(()=>{if(!c.isConnected&&!app.querySelector('.cal'))return;turnCal({mon:k},true);const n=app.querySelector('.cal');if(!n)return;slide(k*120,0);n.offsetWidth;n.classList.add('mv');slide(0,'');setTimeout(()=>n.classList.remove('mv'),170)},150)});
+// 밀다가 손을 뗀 자리의 날짜가 눌리지 않게
+app.addEventListener('click',e=>{if(swiped&&e.timeStamp-swiped<350&&e.target.closest('.cal')){swiped=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+function turnCal(d,still){
   let q;if('mon'in d){const t=new Date(cal.y,cal.m+ +d.mon,1);cal.y=t.getFullYear();cal.m=t.getMonth();cal.day='';q=`[data-mon="${d.mon}"]`}
   else if('day'in d){cal.day=cal.day===d.day?'':d.day;q=`[data-day="${d.day}"]`}else if('sort'in d){cal.old=!cal.old;q='[data-sort]'}else{q=`[data-day="${cal.day}"]`;cal.day=''}
-  cal.set=true;draw();app.querySelector(q)?.focus({preventScroll:true});
+  cal.set=true;draw();if(!still)app.querySelector(q)?.focus({preventScroll:true});
 }
 /* 화면 2: 전시 벽 */
 function wall(r){
