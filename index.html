@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="추억 미술관">
 <link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" sizes="192x192" href="icon-192.png?v=2">
-<meta name="museum-version" content="1798441470">
+<meta name="museum-version" content="1798460730">
 <script>
 /* 휴대폰에 옛 화면이 남아 있으면 새 화면으로 알아서 바꿈. 열 때와, 한참 뒤에 다시 돌아왔을 때 확인 */
 (()=>{
@@ -119,15 +119,19 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:500;padding:0}
 .props svg{display:block;width:min(100%,58px);aspect-ratio:1;margin:0 auto 2px}
 #fv{background:var(--w2);border-radius:18px;overflow:clip;padding:6px 0}#fv .prop g[data-i]{pointer-events:auto;cursor:grab;touch-action:none;outline-offset:2px}#fv .on{filter:drop-shadow(0 0 1.500px #2f63d8) drop-shadow(0 0 1.500px #2f63d8)}
 .tint{flex-wrap:nowrap;overflow-x:auto;margin:10px -22px 0;padding:4px 22px;scrollbar-width:none}.tint button{flex:none;width:38px;height:38px}.tint .orig{width:auto;padding:0 13px;border-radius:19px;background:var(--bg);font-size:14px}.tint .mix{flex:none;position:relative;width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);background:conic-gradient(#e0574c,#f3c648,#7fb86a,#4b9fe6,#9a78d6,#ef9bb4,#e0574c)}.tint .mix[data-on]{box-shadow:0 0 0 3px var(--ink)}.tint .mix input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
-#ft2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:52px;margin-top:10px}#ft2 p{font-size:15px;color:var(--sub)}#ft2 .sw{margin:0;flex:1 1 100%}
+#ft2{display:flex;gap:8px;align-items:center;height:56px;margin:6px -22px 0;padding:0 22px;overflow-x:auto;scrollbar-width:none}#ft2 p{margin:0;font-size:14px;line-height:1.4;color:var(--sub)}#ft2 .btn{flex:none}#ft2 .sw{margin:0;flex:none;flex-wrap:nowrap;padding-right:22px}#ft2 .sw button{flex:none;width:40px;height:40px}
 /* 벽지와 바닥은 옆으로 밀어서 고름 */
 .skins{display:flex;gap:10px;overflow-x:auto;margin:8px -22px 0;padding:4px 22px 6px;scrollbar-width:none}.skins button{flex:none;width:84px;font-size:13px;line-height:1.5;color:var(--sub)}.skins svg{display:block;width:84px;height:63px;border-radius:12px;margin-bottom:5px;box-shadow:0 0 0 1px var(--line)}.skins [aria-pressed=true]{color:var(--ink);font-weight:600}.skins [aria-pressed=true] svg{box-shadow:0 0 0 3px var(--ink)}
-#ftab{display:flex;gap:6px;margin:12px -22px 0;padding:0 22px;overflow-x:auto;scrollbar-width:none}#ftab button{flex:none;min-height:42px;padding:0 14px;border-radius:21px;background:var(--bg);font-size:15px}#ftab button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:600}
+#ftab{display:flex;gap:6px;margin:6px -22px 0;padding:0 22px 10px;overflow-x:auto;scrollbar-width:none}#ftab button{flex:none;min-height:42px;padding:0 14px;border-radius:21px;background:var(--bg);font-size:15px}#ftab button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:600}
 #fp .props{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px}#fp .props[hidden]{display:none}#fp .props svg{width:min(100%,68px)}#fp button{border-radius:14px;background:var(--bg);padding:6px 2px 8px;font-size:13px}#fp button:disabled{opacity:.4}
 /* 트리 전구, 촛불, 시계추는 아주 천천히 */
 .tw{animation:tw 4.5s ease-in-out infinite}.fl{transform-box:fill-box;transform-origin:50% 90%;animation:fl 3.2s ease-in-out infinite}.pd{transform-box:fill-box;transform-origin:50% 0;animation:pd 2.600s ease-in-out infinite alternate}
 @keyframes tw{50%{opacity:.5}}@keyframes fl{50%{transform:scale(.95,1.06)}}@keyframes pd{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
-#furn .acts{position:sticky;bottom:-22px;background:var(--card);padding:12px 22px 22px;margin:20px -22px -22px;z-index:2}
+/* 방 꾸미기 창: 위의 방과 아래 단추는 고정, 소품 목록만 움직임 */
+#furn{height:calc(100% - 24px);max-height:min(calc(100% - 24px),940px);overflow:hidden;padding-bottom:0}#fo{height:100%;display:flex;flex-direction:column}#fo>*{flex:none}#furn h2{margin-bottom:10px}
+#fv{width:min(100%,43vh);align-self:center}#fo>#fbody{flex:1;min-height:0;margin:0 -22px;padding:0 22px 18px;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#furn .acts{margin:0 -22px;padding:10px 22px 16px;background:var(--card);border-top:1px solid var(--line);z-index:2}#fm:empty{display:none}
+@media(max-height:720px){#fv{width:min(100%,35vh)}}@media(max-height:560px){#furn{overflow:auto}#fo{height:auto}#fo>#fbody{overflow:visible}#furn .acts{position:sticky;bottom:0}}
 .cal{width:min(100% - 32px,460px);margin:12px auto 0}.cal header{display:flex;align-items:center;justify-content:center;gap:14px}.cal h2{min-width:8.5em;text-align:center;font-size:24px;font-weight:600}.cal .btn{width:44px;padding:0;font-size:20px}
 #da{display:flex!important;align-items:center;justify-content:space-between;gap:10px;text-align:start}#da.none,#da small{color:var(--sub)}#da small{flex:none;font-size:14px}
 #pick{width:100%;margin:8px 0 0;padding:8px 6px 10px;border:1px solid var(--line);border-radius:16px;scroll-margin:20px}#pick h2{position:relative;margin:0;font-size:19px;line-height:44px}#pick h2 b{display:inline-block;margin:0 0 4px 9px;border:5px solid transparent;border-top-color:currentColor;border-bottom:0}#pick h2 input{position:absolute;inset:0;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
@@ -246,9 +250,9 @@ label{display:block;font-weight:500;margin-top:14px}
 <p class="err" id="dm" role="alert"></p><div class="acts"><button type="button" class="btn" id="dr" style="margin-right:auto">무작위</button><button type="button" class="btn" id="dc">취소</button><button class="btn main" id="db">저장</button></div></form></dialog>
 <dialog id="furn" aria-labelledby="fh"><form id="fo" novalidate><h2 id="fh">방 꾸미기</h2><div id="fv"></div><div id="ft2"></div>
 <div id="ftab" role="group" aria-label="무엇을 꾸밀까요"></div>
-<div id="skins"><fieldset><legend>벽지</legend><div class="skins" id="fw"></div><div class="sw tint" id="fwc" aria-label="벽지 색"></div></fieldset>
+<div id="fbody"><div id="skins"><fieldset><legend>벽지</legend><div class="skins" id="fw"></div><div class="sw tint" id="fwc" aria-label="벽지 색"></div></fieldset>
 <fieldset><legend>바닥</legend><div class="skins" id="fl"></div><div class="sw tint" id="flc" aria-label="바닥 색"></div></fieldset></div>
-<div id="fp"></div>
+<div id="fp"></div></div>
 <p class="err" id="fm" role="alert"></p><div class="acts"><button type="button" class="btn" id="fc">취소</button><button class="btn main" id="fs">저장</button></div></form></dialog>
 <dialog id="ask" aria-labelledby="aq"><h2 id="aq">이 작품을 내릴까요?</h2><p>사진과 설명, 방명록이 함께 지워지고 되돌릴 수 없어요.</p>
 <div class="acts"><button class="btn" id="no">그대로 두기</button><button class="btn bad" id="yes">지우기</button></div></dialog>
@@ -1143,12 +1147,13 @@ const KINDS={skin:['벽지·바닥'],귀여운:['귀여운 소품'],가구:['가
 $('fp').innerHTML=Object.keys(KINDS).slice(1).map(g=>`<div class="props" data-g="${g}">${Object.entries(PROP).filter(e=>groupOf(e)===g).map(propBtn).join('')}</div>`).join('');
 $('ftab').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button type="button" data-tab="${k}">${v[0]}</button>`).join('');
 function showTab(t){$('ftab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));$('skins').hidden=t!=='skin';$('fp').querySelectorAll('.props').forEach(d=>d.hidden=d.dataset.g!==t)}
-$('ftab').onclick=e=>{const t=e.target.dataset?.tab;if(t)showTab(t)};showTab('skin');
+$('ftab').onclick=e=>{const t=e.target.dataset?.tab;if(t){showTab(t);$('fbody').scrollTop=0}};showTab('skin');
 function showFurn(){
   roomSize(furn.key);
   const f=furn,r=ROOMS.find(x=>x.key===f.key),lit=of(f.key).length>0,p=f.p[f.on];
   $('fv').className=lit?'lit':'dim';$('fv').innerHTML=roomSvg({...r,wall:f.wall,floor:f.floor,wc:f.wc,fc:f.fc},true).replace('</span>',f.p.map((q,i)=>propSvg(q,!lit,i,i===f.on)).join('')+'</span>');
-  $('ft2').innerHTML=p?`<button type="button" class="btn" data-turn>${PROP[p.t].w?'다른 벽으로':PROP[p.t].n+' 뒤집기'}</button><button type="button" class="btn bad" data-out>빼기</button><div class="sw">${[PROP[p.t].c,...COLORS.filter(c=>c!==PROP[p.t].c)].slice(0,8).map(c=>`<button type="button" data-col="${c}" style="background:${c}" aria-label="색 ${c}" aria-pressed="${c===p.c}"></button>`).join('')}</div>`:`<p>${f.p.length?'소품을 끌어서 옮기고, 누르면 색을 바꾸거나 뺄 수 있어요.':'아래에서 소품을 골라 방에 놓아보세요.'}</p>`;
+  const keep=$('ft2').dataset.on===String(f.on)?$('ft2').scrollLeft:0;$('ft2').dataset.on=f.on;
+  $('ft2').innerHTML=p?`<button type="button" class="btn" data-turn>${PROP[p.t].w?'다른 벽으로':PROP[p.t].n+' 뒤집기'}</button><button type="button" class="btn bad" data-out>빼기</button><div class="sw">${[PROP[p.t].c,...COLORS.filter(c=>c!==PROP[p.t].c)].slice(0,8).map(c=>`<button type="button" data-col="${c}" style="background:${c}" aria-label="색 ${c}" aria-pressed="${c===p.c}"></button>`).join('')}</div>`:`<p>${f.p.length?'소품을 끌어서 옮기고, 누르면 색을 바꾸거나 뺄 수 있어요.':'아래에서 소품을 골라 방에 놓아보세요.'}</p>`;$('ft2').scrollLeft=keep;
   document.querySelectorAll('#fp button').forEach(b=>b.disabled=f.p.length>=MAXP);
   // 색 칸은 새로 그리지 않고 표시만 바꿈. 새로 그리면 열려 있던 색상 팔레트가 닫힘
   for(const[id,k]of[['fwc','wc'],['flc','fc']]){const c=f[k],m=$(id).querySelector('.mix'),n=m.firstChild,own=!!c&&!SHADES.includes(c);
@@ -1156,14 +1161,14 @@ function showFurn(){
   document.querySelectorAll('#fw button,#fl button').forEach(b=>b.setAttribute('aria-pressed',f[b.dataset.k]===b.dataset.v));
   $('fm').textContent=f.p.length>=MAXP?`한 방에 ${MAXP}개까지 놓을 수 있어요.`:'';
 }
-function openFurn(key,p){const r=ROOMS.find(x=>x.key===key);if(!r)return;furn={key,p:p||props(r),on:-1,wall:skinOf(WALL,r.wall),floor:skinOf(FLOOR,r.floor),wc:hex(r.wc),fc:hex(r.fc)};$('fh').textContent=r.name+' 방 꾸미기';$('furn').showModal();showFurn();$('furn').scrollTop=0}
+function openFurn(key,p){const r=ROOMS.find(x=>x.key===key);if(!r)return;furn={key,p:p||props(r),on:-1,wall:skinOf(WALL,r.wall),floor:skinOf(FLOOR,r.floor),wc:hex(r.wc),fc:hex(r.fc)};$('fh').textContent=r.name+' 방 꾸미기';$('furn').showModal();showFurn();$('fbody').scrollTop=0}
 $('fp').onclick=e=>{const k=e.target.closest('button')?.dataset.add2;if(!k||!furn||furn.p.length>=MAXP)return;
   // 빈 자리를 찾아 놓기
   roomSize(furn.key);
   let best=null;
   if(PROP[k].w){for(const[x,y,f]of[[130,95,true],[38,118,true],[222,112,true],[38,56,true],[222,58,true],[345,120,false],[60,28,false],[160,28,false],[260,28,false],[345,40,false]]){const d=Math.min(999,...furn.p.filter(q=>PROP[q.t].w&&q.f===f).map(q=>Math.hypot(q.x-x,q.y-y)));if(!best||d>best.d+25)best={x,y,f,d}}}
   else for(const[x,y]of[[300,190],[95,205],[200,150],[330,110],[60,130],[250,215],[150,215],[340,215],[180,100],[270,110],[120,150],[45,225]]){const d=Math.min(999,...furn.p.filter(q=>!PROP[q.t].w).map(q=>Math.hypot(q.x-x,q.y-y)));if(!best||d>best.d+25)best={x,y,d}}
-  furn.p.push(fit({t:k,x:best.x,y:best.y,c:PROP[k].c,f:!!best.f}));furn.on=furn.p.length-1;showFurn();$('fv').scrollIntoView({block:'nearest'})};
+  furn.p.push(fit({t:k,x:best.x,y:best.y,c:PROP[k].c,f:!!best.f}));furn.on=furn.p.length-1;showFurn()};
 // 벽지와 바닥 고르는 칸
 for(const[id,k,t]of[['fwc','wc','벽지'],['flc','fc','바닥']]){
   $(id).innerHTML=`<button type="button" class="orig" data-c="">원래 색</button>${SHADES.map(x=>`<button type="button" data-c="${x}" style="background:${x}" aria-label="${t} 색 ${x}"></button>`).join('')}<label class="mix"><input type="color" aria-label="${t} 색 직접 고르기"></label>`;
@@ -1172,7 +1177,7 @@ for(const[id,k,t]of[['fwc','wc','벽지'],['flc','fc','바닥']]){
 }
 for(const[id,k,T]of[['fw','wall',WALL],['fl','floor',FLOOR]]){
   $(id).innerHTML=Object.entries(T).map(([v,x])=>`<button type="button" data-k="${k}" data-v="${v}"><svg viewBox="0 0 96 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="72" fill="${x.a||(k==='wall'?'#fdfdfc':'#f6f6f4')}"/>${x.a?k==='wall'?`<g transform="translate(0 -40) scale(.66)">${x.d(146,170,c=>c)}</g>`:`<g fill="none" transform="scale(.8)">${x.d(120,90,c=>c)}</g>`:''}</svg>${x.n}</button>`).join('');
-  $(id).onclick=e=>{const b=e.target.closest('button');if(!b||!furn)return;furn[b.dataset.k]=b.dataset.v;furn.on=-1;showFurn();$('fv').scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})};
+  $(id).onclick=e=>{const b=e.target.closest('button');if(!b||!furn)return;furn[b.dataset.k]=b.dataset.v;furn.on=-1;showFurn()};
 }
 $('ft2').onclick=e=>{const b=e.target.closest('button'),p=furn?.p[furn.on];if(!b||!p)return;const d=b.dataset;if('turn'in d){roomSize(furn.key);p.f=!p.f;fit(p)}else if('out'in d){furn.p.splice(furn.on,1);furn.on=-1}else if(d.col)p.c=d.col;showFurn()};
 // 벽에 거는 것은 구석을 넘어가면 옆 벽으로 옮겨 감
