@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="추억 미술관">
 <link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" sizes="192x192" href="icon-192.png?v=2">
-<meta name="museum-version" content="1798435807">
+<meta name="museum-version" content="1798439622">
 <script>
 /* 휴대폰에 옛 화면이 남아 있으면 새 화면으로 알아서 바꿈. 열 때와, 한참 뒤에 다시 돌아왔을 때 확인 */
 (()=>{
@@ -1002,6 +1002,9 @@ function showPick(){
   $('da').innerHTML=`<span>${a.length?when2({dates:a}):'날짜 고르기'}</span>${a.length>1?`<small>${a.length}일</small>`:''}`;$('da').classList.toggle('none',!a.length);
   let g=['일','월','화','수','목','금','토'].map(x=>`<i>${x}</i>`).join('')+'<span></span>'.repeat(new Date(pick.y,pick.m,1).getDay());
   for(let d=1;d<=new Date(pick.y,pick.m+1,0).getDate();d++){const t=k+'-'+pad(d);g+=`<button type="button" data-pick="${t}"${t===today?' class="now"':''} aria-pressed="${a.includes(t)}" aria-label="${pick.m+1}월 ${d}일">${d}</button>`}
+  // 이미 그려 둔 달력은 바뀐 곳만 고침. 통째로 다시 그리면 열려 있던 달 고르기가 닫힘
+  const h=$('pick').querySelector('h2');
+  if(h){h.firstChild.data=`${pick.y}년 ${pick.m+1}월`;const i=h.querySelector('input');if(i&&document.activeElement!==i)i.value=k;$('pick').querySelector('.grid').innerHTML=g;$('pick').querySelector('[data-none]').hidden=!a.length;return}
   $('pick').innerHTML=`<header><button type="button" class="btn" data-turn2="-1" aria-label="이전 달">‹</button><h2 aria-live="polite">${pick.y}년 ${pick.m+1}월<b aria-hidden="true"></b><input type="month" aria-label="달 바로 고르기" value="${k}"></h2><button type="button" class="btn" data-turn2="1" aria-label="다음 달">›</button></header><div class="grid">${g}</div><p><button type="button" data-none ${a.length?'':'hidden'}>모두 지우기</button><button type="button" class="btn" data-fold>다 골랐어요</button></p>`;
   const i=$('pick').querySelector('input');if(i.type!=='month'){i.previousSibling.remove();i.remove()}
 }
@@ -1120,7 +1123,9 @@ function showFurn(){
   $('fv').className=lit?'lit':'dim';$('fv').innerHTML=roomSvg({...r,wall:f.wall,floor:f.floor,wc:f.wc,fc:f.fc},true).replace('</span>',f.p.map((q,i)=>propSvg(q,!lit,i,i===f.on)).join('')+'</span>');
   $('ft2').innerHTML=p?`<button type="button" class="btn" data-turn>${PROP[p.t].w?'다른 벽으로':PROP[p.t].n+' 뒤집기'}</button><button type="button" class="btn bad" data-out>빼기</button><div class="sw">${[PROP[p.t].c,...COLORS.filter(c=>c!==PROP[p.t].c)].slice(0,8).map(c=>`<button type="button" data-col="${c}" style="background:${c}" aria-label="색 ${c}" aria-pressed="${c===p.c}"></button>`).join('')}</div>`:`<p>${f.p.length?'소품을 끌어서 옮기고, 누르면 색을 바꾸거나 뺄 수 있어요.':'아래에서 소품을 골라 방에 놓아보세요.'}</p>`;
   document.querySelectorAll('#fp button').forEach(b=>b.disabled=f.p.length>=MAXP);
-  for(const[id,k,t]of[['fwc','wc','벽지'],['flc','fc','바닥']]){const c=f[k],own=c&&!SHADES.includes(c);$(id).innerHTML=`<button type="button" class="orig" data-c="" aria-pressed="${!c}">원래 색</button>${SHADES.map(x=>`<button type="button" data-c="${x}" style="background:${x}" aria-label="${t} 색 ${x}" aria-pressed="${x===c}"></button>`).join('')}<label class="mix" ${own?`style="background:${c}" data-on`:''}><input type="color" value="${c||'#f4e2c2'}" aria-label="${t} 색 직접 고르기"></label>`}
+  // 색 칸은 새로 그리지 않고 표시만 바꿈. 새로 그리면 열려 있던 색상 팔레트가 닫힘
+  for(const[id,k]of[['fwc','wc'],['flc','fc']]){const c=f[k],m=$(id).querySelector('.mix'),n=m.firstChild,own=!!c&&!SHADES.includes(c);
+    $(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));m.toggleAttribute('data-on',own);m.style.background=own?c:'';if(document.activeElement!==n)n.value=c||'#f4e2c2'}
   document.querySelectorAll('#fw button,#fl button').forEach(b=>b.setAttribute('aria-pressed',f[b.dataset.k]===b.dataset.v));
   $('fm').textContent=f.p.length>=MAXP?`한 방에 ${MAXP}개까지 놓을 수 있어요.`:'';
 }
@@ -1133,9 +1138,10 @@ $('fp').onclick=e=>{const k=e.target.closest('button')?.dataset.add2;if(!k||!fur
   else for(const[x,y]of[[300,190],[95,205],[200,150],[330,110],[60,130],[250,215],[150,215],[340,215],[180,100],[270,110],[120,150],[45,225]]){const d=Math.min(999,...furn.p.filter(q=>!PROP[q.t].w).map(q=>Math.hypot(q.x-x,q.y-y)));if(!best||d>best.d+25)best={x,y,d}}
   furn.p.push(fit({t:k,x:best.x,y:best.y,c:PROP[k].c,f:!!best.f}));furn.on=furn.p.length-1;showFurn();$('fv').scrollIntoView({block:'nearest'})};
 // 벽지와 바닥 고르는 칸
-for(const[id,k]of[['fwc','wc'],['flc','fc']]){
-  $(id).onclick=e=>{const b=e.target.closest('button');if(b&&furn){furn[k]=b.dataset.c;const x=$(id).scrollLeft;showFurn();$(id).scrollLeft=x}};
-  $(id).onchange=e=>{if(furn){furn[k]=e.target.value;const x=$(id).scrollLeft;showFurn();$(id).scrollLeft=x}};
+for(const[id,k,t]of[['fwc','wc','벽지'],['flc','fc','바닥']]){
+  $(id).innerHTML=`<button type="button" class="orig" data-c="">원래 색</button>${SHADES.map(x=>`<button type="button" data-c="${x}" style="background:${x}" aria-label="${t} 색 ${x}"></button>`).join('')}<label class="mix"><input type="color" aria-label="${t} 색 직접 고르기"></label>`;
+  $(id).onclick=e=>{const b=e.target.closest('button');if(b&&furn){furn[k]=b.dataset.c;showFurn()}};
+  let wait=0;$(id).oninput=$(id).onchange=e=>{if(!furn)return;furn[k]=e.target.value;wait||=requestAnimationFrame(()=>{wait=0;if(furn)showFurn()})};
 }
 for(const[id,k,T]of[['fw','wall',WALL],['fl','floor',FLOOR]]){
   $(id).innerHTML=Object.entries(T).map(([v,x])=>`<button type="button" data-k="${k}" data-v="${v}"><svg viewBox="0 0 96 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="72" fill="${x.a||(k==='wall'?'#fdfdfc':'#f6f6f4')}"/>${x.a?k==='wall'?`<g transform="translate(0 -40) scale(.66)">${x.d(146,170,c=>c)}</g>`:`<g fill="none" transform="scale(.8)">${x.d(120,90,c=>c)}</g>`:''}</svg>${x.n}</button>`).join('');
