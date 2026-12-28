@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="추억 미술관">
 <link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" sizes="192x192" href="icon-192.png?v=2">
-<meta name="museum-version" content="1798439622">
+<meta name="museum-version" content="1798440693">
 <script>
 /* 휴대폰에 옛 화면이 남아 있으면 새 화면으로 알아서 바꿈. 열 때와, 한참 뒤에 다시 돌아왔을 때 확인 */
 (()=>{
@@ -173,6 +173,8 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:500;padding:0}
 .wall{background:var(--w1);position:relative;overflow:hidden}
 .wall::before{content:"";position:absolute;inset:auto 0 0;height:17%;background:linear-gradient(var(--fl2),var(--fl));border-top:10px solid var(--w2)}
 .wall .bar{position:relative;z-index:2}
+.scene{position:absolute;left:0;top:0;height:100%;overflow:hidden;pointer-events:none}.scene svg{position:absolute;display:block;overflow:visible}.row .piece{position:relative}
+.papered .bar{background:var(--bg)}.papered .cap{background:color-mix(in srgb,var(--card) 94%,transparent);padding:8px 12px;border-radius:10px;box-shadow:0 1px 4px #0002;margin-top:14px;width:fit-content;max-width:100%}.papered .empty .cap{visibility:hidden}.papered .empty .frame{background:color-mix(in srgb,var(--card) 82%,transparent)}
 .wall .obj{position:absolute;left:0;bottom:5%;width:min(clamp(100px,17vh,150px),32vw);z-index:1;pointer-events:none}.obj button{display:block;width:100%;border-radius:24px;pointer-events:auto}
 .room,.obj button{touch-action:manipulation;-webkit-user-select:none;user-select:none}.say{position:absolute;z-index:2000;display:block;width:max-content;max-width:min(270px,calc(100% - 24px));padding:10px 14px 9px;border:2px solid #1b1c1e;border-radius:18px;background:#fff;color:#1b1c1e;font-size:15px;line-height:1.45;font-weight:500;text-align:start;pointer-events:none;transform-origin:var(--t,50%) calc(100% + 10px);animation:pop .28s cubic-bezier(.3,1.5,.5,1)}
 .say::after{content:"";position:absolute;left:var(--t,50%);bottom:-8px;width:12px;height:12px;margin-left:-7px;background:#fff;border:solid #1b1c1e;border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -901,6 +903,28 @@ function turnCal(d,still){
   cal.set=true;draw();if(!still)app.querySelector(q)?.focus({preventScroll:true});
 }
 /* 화면 2: 전시 벽 */
+const vbox=k=>{const v=PROP[k];return v.v?v.v.join(' '):`-62 -${k==='shelf'||k==='lamp'?128:k==='tree'||k==='statue'?108:k==='rug'||k==='cushion'?62:92} 124 ${k==='shelf'||k==='lamp'?166:k==='tree'||k==='statue'?146:k==='rug'||k==='cushion'?124:130}`};
+/* 꾸민 방을 앞에서 본 모습: 벽지와 바닥, 벽장식은 작품 위아래 빈 벽에, 가구와 소품은 바닥에 늘어놓음. 작품과 함께 옆으로 넘어감 */
+function scene(r){
+  const R=$('scr'),E=R?.closest('.wall');if(!E)return;R.querySelector('.scene')?.remove();roomSize(r.key);
+  const[wp,wq]=skin(WALL,r.wall,r.wc),[fp,fq]=skin(FLOOR,r.floor,r.fc),lit=of(r.key).length>0,q=c=>lit?c:`color-mix(in srgb,${c},#14161c 62%)`,qw=c=>q(wq(c)),qf=c=>q(fq(c)),P=props(r);
+  E.classList.toggle('papered',!!wp.a);E.style.background=wp.a?qw(wp.a):'';if(!wp.a&&!fp.a&&!P.length)return;
+  const hh=R.clientHeight,ft=Math.round(E.clientHeight*.83-R.offsetTop),fh=hh-ft,pc=R.querySelector('.piece'),top=pc?pc.offsetTop:hh*.25,bot=pc?top+pc.offsetHeight:hh*.6;let w=R.scrollWidth;
+  const box=p=>vbox(p.t).split(' ').map(Number),up=[],low=[],on=[],mat=[];
+  for(const p of P){const o=PROP[p.t];o.w?(p.y>=H*.42||bot+70>ft?up:low).push(p):(o.R?on:mat).push(p)}
+  const sideways=p=>p.f?-p.x:p.x,put=(a,room,big)=>a.sort((m,n)=>sideways(m)-sideways(n)).map(p=>{const b=box(p),k=Math.min(big,room/b[3],150/b[2]);return{p,b,k,w:b[2]*k}});
+  const A=put(up,top-20,1.7),B=put(low,ft-bot-24,1.3),F=on.sort((m,n)=>m.x-m.y-n.x+n.y).map(p=>{const b=box(p),k=Math.min(1.2,E.clientHeight/680);return{p,b,k,w:b[2]*k*.86}}),M=mat.map(p=>{const b=box(p);return{p,b,k:1.25,w:b[2]*1.25}});
+  const sum=a=>a.reduce((n,i)=>n+i.w,0);w=Math.max(w,sum(A)+a4(A),sum(B)+a4(B),sum(F)+40);
+  let o='';const draw1=(i,X,Y,flip)=>{const[a,b,c,d]=i.b,p=i.p,g=PROP[p.t].d(0,0,lit?p.c:`color-mix(in srgb,${p.c},#14161c 42%)`,p.f);return `<svg viewBox="${i.b.join(' ')}" style="left:${(X-c*i.k/2).toFixed(1)}px;top:${(Y+b*i.k).toFixed(1)}px;width:${(c*i.k).toFixed(1)}px;height:${(d*i.k).toFixed(1)}px${flip?';transform:scaleX(-1)':''}${lit?'':';opacity:.9'}">${g}</svg>`};
+  const line=(a,y)=>{const gap=(w-sum(a))/(a.length||1);let x=gap/2;return a.map(i=>{const X=x+i.w/2;x+=i.w+gap;return y(i,X)}).join('')};
+  o+=line(A,(i,X)=>draw1(i,X,10+(top-20)/2-(i.b[1]+i.b[3]/2)*i.k,false))+line(B,(i,X)=>draw1(i,X,(bot+ft)/2-(i.b[1]+i.b[3]/2)*i.k,false));
+  o+=line(M,(i,X)=>draw1(i,X,ft+fh*.5,i.p.f))+line(F,(i,X)=>draw1(i,X,ft+16+fh*.22*(i.p.y/W),i.p.f));
+  const trim=wp.a?q(tone(wp.t,-14)):'var(--w2)',g=document.createElement('div');g.className='scene';g.setAttribute('aria-hidden','true');g.style.width=w+'px';
+  g.innerHTML=`<svg class="bg" width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}">${wp.a?`<rect width="${w}" height="${ft}" fill="${qw(wp.a)}"/><g transform="scale(2)">${wp.d(w/2,ft/2,qw)}</g><rect y="${ft-3}" width="${w}" height="12" fill="${trim}"/>`:''}${fp.a?`<g transform="translate(0 ${ft+(wp.a?9:0)}) scale(1.7 1)" fill="none"><rect width="${w/1.7}" height="${fh}" fill="${qf(fp.a)}"/>${fp.d(w/1.7,fh,qf)}</g><rect y="${ft+(wp.a?9:0)}" width="${w}" height="14" fill="#1c1418" opacity=".1"/>`:''}</svg>${o}`;
+  R.prepend(g);
+}
+const a4=a=>a.length*14+30;
+addEventListener('resize',()=>{const m=cur().room;if(m&&$('scr'))scene(m)});
 function wall(r){
   const a=of(r.key),on=dark===r.key&&a.length;dark=loaded&&!a.length?r.key:null;
   app.innerHTML=`<div class="view wall ${a.length?'lit':'dim'}${on?' on':''}"><div class="bar"><button class="btn" data-go="${hall(yearOf(r))}">방 목록</button><h1>${esc(r.name)}</h1>${can()&&a.length?'<button class="btn main" data-add>추억 걸기</button>':''}</div>
@@ -908,6 +932,7 @@ function wall(r){
 <div class="row" id="scr" tabindex="0" aria-label="${esc(r.name)} 전시 벽">${a.map(m=>{const p=m.photos[0];return `<button class="piece" data-go="m-${esc(m.id)}"><span class="frame"><img src="${src(p)}" alt=""></span><span class="cap">${esc(m.title)}<small>${when2(m)}</small></span></button>`}).join('')}
 ${can()?`<button class="piece empty" data-add><span class="frame"><b>+</b>${a.length?'다음 추억':'첫 추억 걸기'}</span><span class="cap"><small></small></span></button>`:!a.length?`<p>${loaded?'아직 걸린 작품이 없어요.':'작품을 불러오는 중이에요.'}</p>`:''}</div>
 ${chars(r).map((ch,i)=>`<div class="obj" data-actor="wall" data-key="${esc(r.key)}" data-i="${i}" data-n="${a.length}" data-c="${esc(JSON.stringify(ch))}"><button data-poke aria-label="${KIND[ch.kind].n} 쓰다듬기"><canvas width="12" height="14" aria-hidden="true"></canvas></button></div>`).join('')}</div>`;
+  scene(r);
   need3();
 }
 /* 방명록: 작품마다 남긴 글. says에는 아직 남기지 않은 글과 이름을 담아 둡니다 */
@@ -1110,7 +1135,7 @@ $('df').onsubmit=async e=>{
 };
 /* 방 꾸미기 */
 let furn=null;
-const propBtn=([k,v])=>`<button type="button" data-add2="${k}"><svg viewBox="${v.v?v.v.join(' '):`-62 -${k==='shelf'||k==='lamp'?128:k==='tree'||k==='statue'?108:k==='rug'||k==='cushion'?62:92} 124 ${k==='shelf'||k==='lamp'?166:k==='tree'||k==='statue'?146:k==='rug'||k==='cushion'?124:130}`}" aria-hidden="true">${v.d(0,0,v.c)}</svg>${v.n}</button>`;
+const propBtn=([k,v])=>`<button type="button" data-add2="${k}"><svg viewBox="${vbox(k)}" aria-hidden="true">${v.d(0,0,v.c)}</svg>${v.n}</button>`;
 // 고르는 칸: 위의 단추로 나눠 봄
 const KINDS={skin:['벽지·바닥'],귀여운:['귀여운 소품'],가구:['가구'],소품:['소품'],벽:['벽장식'],xmas:['크리스마스']},groupOf=([k,v])=>v.g||(v.v?'xmas':['bench','sofa','table','shelf'].includes(k)?'가구':'소품');
 $('fp').innerHTML=Object.keys(KINDS).slice(1).map(g=>`<div class="props" data-g="${g}">${Object.entries(PROP).filter(e=>groupOf(e)===g).map(propBtn).join('')}</div>`).join('');
